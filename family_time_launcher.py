@@ -11,7 +11,6 @@ SAVE_FILE = "save_data.json"
 BASE_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 ASSETS_DIR = BASE_DIR / "assets"
 GAME_ICON_FILE = str(ASSETS_DIR / "icon.ico")
-GAME_LOGO_FILE = str(ASSETS_DIR / "logo.png")
 
 SELECT_GAME_PATH_MSG = "Select game path"
 SELECT_ADD_EPISODE_MSG = "Select / Add Episode"
@@ -185,6 +184,7 @@ def main():
     BACKGROUND_FILE = ASSETS_DIR / "background.jpg"
     PLAY_BUTTON_FILE = ASSETS_DIR / "play_button.png"
     SELECT_PATH_FILE = ASSETS_DIR / "select_path.png"
+    GAME_LOGO_FILE = ASSETS_DIR / "logo.png"
     GAME_TITLE = 'Family Time Launcher'
 
     ctk.set_appearance_mode('dark')
