@@ -11,6 +11,7 @@ SAVE_FILE = "save_data.json"
 BASE_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 ASSETS_DIR = BASE_DIR / "assets"
 GAME_ICON_FILE = str(ASSETS_DIR / "icon.ico")
+GAME_LOGO_FILE = str(ASSETS_DIR / "logo.png")
 
 SELECT_GAME_PATH_MSG = "Select game path"
 SELECT_ADD_EPISODE_MSG = "Select / Add Episode"
@@ -193,10 +194,13 @@ def main():
     app.geometry(DEFAULT_WINDOW_SIZE)
     app.resizable(False, False)
 
-    background_image = ctk.CTkImage(Image.open(BACKGROUND_FILE), size=(1280,720))
+    background = Image.open(BACKGROUND_FILE).convert("RGBA").resize((1280, 720))
+    logo = Image.open(GAME_LOGO_FILE).convert("RGBA").resize((245, 164))
+    background.alpha_composite(logo, dest=(1000, 10))
 
-    image_label = ctk.CTkLabel(app, image=background_image, bg_color="black", text=None)
-    image_label.place(x=0, y=0)
+    background_image = ctk.CTkImage(background, size=(1280,720))
+    background_label = ctk.CTkLabel(app, image=background_image, bg_color="black", text=None)
+    background_label.place(x=0, y=0)
 
     play_img = ctk.CTkImage(Image.open(PLAY_BUTTON_FILE), size=(500, 100))
     play_button = ctk.CTkButton(app, text=None, image=play_img, width=500, height=100, fg_color="transparent", command=open_game)
