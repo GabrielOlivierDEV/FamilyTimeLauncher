@@ -17,11 +17,11 @@ VSVersionInfo(
         u'040904B0',
         [
         StringStruct(u'FileDescription', u'It launches Mama Wolf'),
-        StringStruct(u'FileVersion', u'1.0.0.0'),
+        StringStruct(u'FileVersion', u'1.0.1.0'),
         StringStruct(u'InternalName', u'FamilyTimeLauncher'),
         StringStruct(u'OriginalFilename', u'FamilyTimeLauncher.exe'),
         StringStruct(u'ProductName', u'Family Time Launcher'),
-        StringStruct(u'ProductVersion', u'1.0.0.0')
+        StringStruct(u'ProductVersion', u'1.0.1.0')
         ])
       ]), 
     VarFileInfo([VarStruct(u'Translation', [1033, 1200])])
