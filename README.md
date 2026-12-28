@@ -119,6 +119,18 @@ Please support sgthale's amazing work through the official channels, such as [St
 
 This project was created to organize different builds of Family Time and as an experiment in building a graphical interface with Python (It's my first time using customtkinter).
 
+## Note on antivirus false positives
+
+The Windows executable (`FamilyTimeLauncher.exe`) is packaged with **PyInstaller** (`--onedir`, without UPX) and is **not digitally code-signed**. Because of this, some antivirus engines or heuristic scanners may flag it as a false positive.
+
+To verify the file is authentic and unmodified:
+- All releases are built automatically via **GitHub Actions** directly from this repository's public source code.
+- Each release includes a `SHA256SUMS.txt` file. You can verify the `.zip` hash in PowerShell with:
+>   ```powershell
+>   Get-FileHash .\FamilyTimeLauncher-windows.zip -Algorithm SHA256
+>   ```
+- If you prefer not to run the `.exe`, you can run the launcher directly from source using Python and the dependencies listed in `requirements.txt`.
+
 ## License
 
 The launcher code is licensed under the **MIT License**.
