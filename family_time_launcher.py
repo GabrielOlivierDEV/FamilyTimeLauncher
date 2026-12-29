@@ -91,8 +91,9 @@ def add_build():
         return
 
     file_name = path.lower().split("/")
-    if file_name[-1] != "familytime.exe":
-        if not confirm_unexpected_executable(episode_window, file_name[-1]):
+    file_name = file_name[-1]
+    if file_name != "familytime.exe":
+        if not confirm_unexpected_executable(episode_window, file_name):
             return
 
     episodes["paths"].append(path)
