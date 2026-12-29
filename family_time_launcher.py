@@ -12,7 +12,7 @@ BASE_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 ASSETS_DIR = BASE_DIR / "assets"
 GAME_ICON_FILE = str(ASSETS_DIR / "icon.ico")
 MSG_BOX_DEFAULT_RESOLUTION = "420x170"
-EPISODE_WINDOW_RESOLUTION = "800x600"
+
 
 SELECT_GAME_PATH_TXT = "Select game path"
 SELECT_ADD_EPISODE_TXT = "Select / Add Episode"
@@ -25,7 +25,7 @@ UNRECOGNIZED_FILENAME_TXT = "Unrecognized file name"
 NOT_FAMILYTIMEEXE_TXT = "You selected a file that isn't named 'FamilyTime.exe'. If you meant to pick the game executable, please check your selection."
 USE_ANYWAY_TXT = "Use anyway"
 CANCEL_TXT = "Cancel"
-OKAY_TXT = "Ok"
+OK_TXT = "Ok"
 
 episodes = {
     "paths" : [],
@@ -107,6 +107,7 @@ def add_build():
 
 def open_episodes_window():
     global episode_window, episode_list_frame
+    EPISODE_WINDOW_RESOLUTION = "800x600"
 
     if episode_window is not None and episode_window.winfo_exists():
         episode_window.focus()
@@ -274,7 +275,7 @@ def no_game_selected(parent) -> bool:
     btn_frame = ctk.CTkFrame(dialog, fg_color="transparent")
     btn_frame.pack(pady=(20, 16))
 
-    btn_ok = ctk.CTkButton(btn_frame, text=OKAY_TXT, command=on_confirm, width=120)
+    btn_ok = ctk.CTkButton(btn_frame, text=OK_TXT, command=on_confirm, width=120)
     btn_ok.pack(side="top", padx=8)
 
     parent.wait_window(dialog)
