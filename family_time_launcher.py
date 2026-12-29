@@ -5,20 +5,27 @@ from pathlib import Path
 import customtkinter as ctk
 import subprocess
 from PIL import Image
-from tkinter import filedialog, messagebox
+from tkinter import filedialog
 
 SAVE_FILE = "save_data.json"
 BASE_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 ASSETS_DIR = BASE_DIR / "assets"
 GAME_ICON_FILE = str(ASSETS_DIR / "icon.ico")
+MSG_BOX_DEFAULT_RESOLUTION = "420x170"
+EPISODE_WINDOW_RESOLUTION = "800x600"
 
-SELECT_GAME_PATH_MSG = "Select game path"
-SELECT_ADD_EPISODE_MSG = "Select / Add Episode"
-NO_GAME_SELECTED_MSG = "No game selected"
-SELECT_BEFORE_LAUNCH_MSG = "Select or add an episode before launching."
-NO_EPISODES_ADDED_MSG = "No episodes added."
-ADD_PATH_MSG = "Add Path (.exe)"
-REMOVE_PATH_MSG = "Remove"
+SELECT_GAME_PATH_TXT = "Select game path"
+SELECT_ADD_EPISODE_TXT = "Select / Add Episode"
+NO_GAME_SELECTED_TXT = "No game selected"
+SELECT_BEFORE_LAUNCH_TXT = "Select or add an episode before launching."
+NO_EPISODES_ADDED_TXT = "No episodes added."
+ADD_PATH_TXT = "Add Path (.exe)"
+REMOVE_PATH_TXT = "Remove"
+UNRECOGNIZED_FILENAME_TXT = "Unrecognized file name"
+NOT_FAMILYTIMEEXE_TXT = "You selected a file that isn't named 'FamilyTime.exe'. If you meant to pick the game executable, please check your selection."
+USE_ANYWAY_TXT = "Use anyway"
+CANCEL_TXT = "Cancel"
+OKAY_TXT = "Ok"
 
 episodes = {
     "paths" : [],
@@ -39,7 +46,7 @@ def update_visual_list():
     if not episodes["paths"]:
         ctk.CTkLabel(
             episode_list_frame,
-            text=NO_EPISODES_ADDED_MSG,
+            text=NO_EPISODES_ADDED_TXT,
             anchor="w",
         ).pack(fill="x", padx=10, pady=10)
         return
@@ -60,7 +67,7 @@ def update_visual_list():
 
         ctk.CTkButton(
             episode_row,
-            text=REMOVE_PATH_MSG,
+            text=REMOVE_PATH_TXT,
             width=80,
             height=60,
             command=lambda path=paths: remove_episode_path(path),
@@ -75,13 +82,18 @@ def select_episode(path):
 
 def add_build():
     path = filedialog.askopenfilename(
-        title=SELECT_GAME_PATH_MSG,
+        title=SELECT_GAME_PATH_TXT,
         parent=episode_window,
         filetypes=[("Exe", "*.exe"), ("All files", "*.*")],
     )
 
     if not path:
         return
+
+    file_name = path.lower().split("/")
+    if file_name[-1] != "familytime.exe":
+        if not confirm_unexpected_executable(episode_window, file_name[-1]):
+            return
 
     episodes["paths"].append(path)
 
@@ -101,8 +113,8 @@ def open_episodes_window():
         return
 
     episode_window = ctk.CTkToplevel(app)
-    episode_window.title(SELECT_ADD_EPISODE_MSG)
-    episode_window.geometry("800x600")
+    episode_window.title(SELECT_ADD_EPISODE_TXT)
+    episode_window.geometry(EPISODE_WINDOW_RESOLUTION)
     episode_window.iconbitmap(GAME_ICON_FILE)
     episode_window.attributes("-topmost", True)
 
@@ -111,7 +123,7 @@ def open_episodes_window():
 
     add_path_btn = ctk.CTkButton(
         episode_window,
-        text=ADD_PATH_MSG,
+        text=ADD_PATH_TXT,
         command=add_build,
         width=200,
         height=38,
@@ -131,7 +143,7 @@ def open_episodes_window():
 def open_game():
     path = episodes["current_episode"]
     if not path:
-        messagebox.showwarning(NO_GAME_SELECTED_MSG, SELECT_BEFORE_LAUNCH_MSG)
+        no_game_selected(app)
         return
 
     subprocess.Popen(path)
@@ -175,6 +187,97 @@ def remove_episode_path(path):
 
     save_data_to_json()
     update_visual_list()
+
+
+def confirm_unexpected_executable(parent, filename: str) -> bool:
+    result = {"confirmed": False}
+
+    dialog = ctk.CTkToplevel(parent)
+    dialog.title(UNRECOGNIZED_FILENAME_TXT)
+    dialog.iconbitmap(GAME_ICON_FILE)
+    dialog.geometry(MSG_BOX_DEFAULT_RESOLUTION)
+    dialog.resizable(False, False)
+
+    dialog.transient(parent)
+    dialog.attributes("-topmost", True)
+    dialog.grab_set()
+
+    parent.update_idletasks()
+    x = parent.winfo_x() + (parent.winfo_width() // 2) - 210
+    y = parent.winfo_y() + (parent.winfo_height() // 2) - 85
+    dialog.geometry(f"+{x}+{y}")
+
+    label = ctk.CTkLabel(
+        dialog,
+        text=f'"{filename}" {NOT_FAMILYTIMEEXE_TXT}',
+        wraplength=380,
+        justify="center",
+    )
+    label.pack(padx=20, pady=(24, 20))
+
+    def on_confirm():
+        result["confirmed"] = True
+        dialog.destroy()
+
+    def on_cancel():
+        dialog.destroy()
+
+    btn_frame = ctk.CTkFrame(dialog, fg_color="transparent")
+    btn_frame.pack(pady=(0, 16))
+
+    btn_use = ctk.CTkButton(btn_frame, text=USE_ANYWAY_TXT, command=on_confirm, width=120)
+    btn_use.pack(side="left", padx=8)
+
+    btn_cancel = ctk.CTkButton(
+        btn_frame,
+        text=CANCEL_TXT,
+        command=on_cancel,
+        width=120,
+        fg_color="transparent",
+        border_width=1,
+    )
+    btn_cancel.pack(side="left", padx=8)
+
+    dialog.protocol("WM_DELETE_WINDOW", on_cancel)
+
+    parent.wait_window(dialog)
+    return result["confirmed"]
+
+
+def no_game_selected(parent) -> bool:
+    dialog = ctk.CTkToplevel(parent)
+    dialog.title(NO_GAME_SELECTED_TXT)
+    dialog.iconbitmap(GAME_ICON_FILE)
+    dialog.geometry(MSG_BOX_DEFAULT_RESOLUTION)
+    dialog.resizable(False, False)
+
+    dialog.transient(parent)
+    dialog.attributes("-topmost", True)
+    dialog.grab_set()
+
+    parent.update_idletasks()
+    x = parent.winfo_x() + (parent.winfo_width() // 2) - 210
+    y = parent.winfo_y() + (parent.winfo_height() // 2) - 85
+    dialog.geometry(f"+{x}+{y}")
+
+    label = ctk.CTkLabel(
+        dialog,
+        text=SELECT_BEFORE_LAUNCH_TXT,
+        wraplength=380,
+        justify="center",
+    )
+    label.pack(padx=20, pady=(24, 20))
+
+    def on_confirm():
+        dialog.destroy()
+
+    btn_frame = ctk.CTkFrame(dialog, fg_color="transparent")
+    btn_frame.pack(pady=(20, 16))
+
+    btn_ok = ctk.CTkButton(btn_frame, text=OKAY_TXT, command=on_confirm, width=120)
+    btn_ok.pack(side="top", padx=8)
+
+    parent.wait_window(dialog)
 
 
 def main():
